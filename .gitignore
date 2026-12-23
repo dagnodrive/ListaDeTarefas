@@ -1,0 +1,41 @@
+# Gradle
+.gradle/
+build/
+*/build/
+
+# Kotlin
+.kotlin/
+
+# Local & environment properties
+local.properties
+tarefas.properties
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+captures/
+.navigation/
+
+# Android build outputs & native
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+bin/
+gen/
+out/
+.cxx/
+.externalNativeBuild/
+
+# Keystore / signing
+*.jks
+*.keystore
+
+# Logs & profiling
+*.log
+*.hprof
+
+# OS files
+.DS_Store
+Thumbs.db

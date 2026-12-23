@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cor_principal">#32544C</color>
+    <color name="cor_texto">#20302C</color>
+    <color name="cor_secundaria">#667770</color>
+    <color name="cor_fundo">#F5F8F5</color>
+    <color name="cor_botao_secundario">#EBF2ED</color>
+    <color name="cor_perigo">#A4433D</color>
+    <color name="cor_branco">#FFFFFF</color>
+</resources>

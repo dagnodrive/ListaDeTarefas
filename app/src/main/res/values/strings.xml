@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lista de tarefas</string>
+    <string name="subtitulo_topo">ORGANIZE SEU DIA</string>
+    <string name="titulo_principal">Minhas agendas</string>
+    <string name="acao_nova_tarefa">+  Nova tarefa</string>
+    <string name="secao_tarefas">SUAS TAREFAS</string>
+    <string name="resumo_zero">Tudo em dia por aqui.</string>
+    <string name="resumo_um">Você tem 1 tarefa pendente.</string>
+    <string name="resumo_varios">Você tem %d tarefas pendentes.</string>
+    <string name="lista_vazia">Sua lista está vazia\n\nToque em + Nova tarefa para começar.</string>
+    <string name="data_formatada">Data: %s</string>
+    <string name="sem_data">Sem data definida</string>
+    <string name="acao_editar">Editar</string>
+    <string name="acao_excluir">Excluir</string>
+    <string name="acao_cancelar">Cancelar</string>
+    <string name="acao_salvar">Salvar</string>
+    <string name="titulo_confirmar_exclusao">Excluir tarefa</string>
+    <string name="mensagem_confirmar_exclusao">Deseja excluir a tarefa \"%s\"?</string>
+    <string name="hint_titulo_tarefa">Título da tarefa</string>
+    <string name="erro_titulo_vazio">Informe um título</string>
+    <string name="escolher_data_opcional">Escolher data (opcional)</string>
+    <string name="acao_remover_data">Remover data</string>
+    <string name="dialogo_nova_tarefa">Nova tarefa</string>
+    <string name="dialogo_editar_tarefa">Editar tarefa</string>
+    <string name="busca_placeholder">Buscar tarefas…</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_pendentes">Pendentes</string>
+    <string name="filtro_concluidas">Concluídas</string>
+    <string name="tarefa_atrasada">Atrasada</string>
+    <string name="lista_sem_resultados">Nenhuma tarefa encontrada para os filtros aplicados.</string>
+    <string name="mensagem_tarefa_excluida">Tarefa \"%s\" excluída</string>
+    <string name="acao_desfazer">Desfazer</string>
+    <string name="cd_limpar_busca">Limpar busca</string>
+</resources>
