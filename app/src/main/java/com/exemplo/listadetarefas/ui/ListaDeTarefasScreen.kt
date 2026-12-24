@@ -1,7 +1,8 @@
 package com.exemplo.listadetarefas.ui
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,12 +24,16 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -36,6 +41,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,7 +64,6 @@ import com.exemplo.listadetarefas.R
 import com.exemplo.listadetarefas.model.DataUtils
 import com.exemplo.listadetarefas.model.Tarefa
 import kotlinx.coroutines.launch
-import java.util.Calendar
 
 @Composable
 fun ListaDeTarefasScreen(
@@ -72,159 +77,159 @@ fun ListaDeTarefasScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
-        Column(
+        val hoje = remember(uiState.tarefasVisiveis) { DataUtils.hojeIso() }
+
+        // Cabeçalho e tarefas rolam juntos, para a lista continuar acessível em telas baixas.
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp)
+                .padding(innerPadding),
+            contentPadding = PaddingValues(start = 20.dp, top = 16.dp, end = 20.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stringResource(R.string.subtitulo_topo),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.5.sp
-                ),
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Text(
-                text = stringResource(R.string.titulo_principal),
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-
-            val textoResumo = when (uiState.totalPendentes) {
-                0 -> stringResource(R.string.resumo_zero)
-                1 -> stringResource(R.string.resumo_um)
-                else -> stringResource(R.string.resumo_varios, uiState.totalPendentes)
-            }
-            Text(
-                text = textoResumo,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
-            )
-
-            Button(
-                onClick = viewModel::abrirDialogoNovaTarefa,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.acao_nova_tarefa),
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = uiState.termoBusca,
-                onValueChange = viewModel::alterarBusca,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.busca_placeholder)) },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null
-                    )
-                },
-                trailingIcon = {
-                    if (uiState.termoBusca.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.alterarBusca("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.cd_limpar_busca)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FiltroChip(
-                    label = stringResource(R.string.filtro_todas),
-                    selected = uiState.filtro == FiltroTarefas.TODAS,
-                    onClick = { viewModel.alterarFiltro(FiltroTarefas.TODAS) }
-                )
-                FiltroChip(
-                    label = stringResource(R.string.filtro_pendentes),
-                    selected = uiState.filtro == FiltroTarefas.PENDENTES,
-                    onClick = { viewModel.alterarFiltro(FiltroTarefas.PENDENTES) }
-                )
-                FiltroChip(
-                    label = stringResource(R.string.filtro_concluidas),
-                    selected = uiState.filtro == FiltroTarefas.CONCLUIDAS,
-                    onClick = { viewModel.alterarFiltro(FiltroTarefas.CONCLUIDAS) }
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.secao_tarefas),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp, bottom = 10.dp)
-            )
-
-            val hoje = remember(uiState.tarefasVisiveis) { DataUtils.hojeIso() }
-
-            if (uiState.tarefasVisiveis.isEmpty()) {
-                val mensagemVazia = if (uiState.totalTarefas == 0) {
-                    stringResource(R.string.lista_vazia)
-                } else {
-                    stringResource(R.string.lista_sem_resultados)
-                }
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-                ) {
+            item {
+                Column {
                     Text(
-                        text = mensagemVazia,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 36.dp)
+                        text = stringResource(R.string.subtitulo_topo),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.5.sp
+                        ),
+                        color = MaterialTheme.colorScheme.primary
                     )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(
-                        items = uiState.tarefasVisiveis,
-                        key = { it.id }
-                    ) { tarefa ->
-                        TarefaCard(
-                            tarefa = tarefa,
-                            atrasada = DataUtils.estaAtrasada(tarefa, hoje),
-                            onAlternarConclusao = { concluida ->
-                                viewModel.alternarConclusao(tarefa, concluida)
-                            },
-                            onEditar = { viewModel.abrirDialogoEditarTarefa(tarefa) },
-                            onExcluir = { viewModel.solicitarExclusao(tarefa) }
+
+                    Text(
+                        text = stringResource(R.string.titulo_principal),
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+
+                    val textoResumo = when (uiState.totalPendentes) {
+                        0 -> stringResource(R.string.resumo_zero)
+                        1 -> stringResource(R.string.resumo_um)
+                        else -> stringResource(R.string.resumo_varios, uiState.totalPendentes)
+                    }
+                    Text(
+                        text = textoResumo,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
+                    )
+
+                    Button(
+                        onClick = viewModel::abrirDialogoNovaTarefa,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.acao_nova_tarefa),
+                            fontWeight = FontWeight.Bold
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = uiState.termoBusca,
+                        onValueChange = viewModel::alterarBusca,
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.busca_placeholder)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null
+                            )
+                        },
+                        trailingIcon = {
+                            if (uiState.termoBusca.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.alterarBusca("") }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.cd_limpar_busca)
+                                    )
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FiltroChip(
+                            label = stringResource(R.string.filtro_todas),
+                            selected = uiState.filtro == FiltroTarefas.TODAS,
+                            onClick = { viewModel.alterarFiltro(FiltroTarefas.TODAS) }
+                        )
+                        FiltroChip(
+                            label = stringResource(R.string.filtro_pendentes),
+                            selected = uiState.filtro == FiltroTarefas.PENDENTES,
+                            onClick = { viewModel.alterarFiltro(FiltroTarefas.PENDENTES) }
+                        )
+                        FiltroChip(
+                            label = stringResource(R.string.filtro_concluidas),
+                            selected = uiState.filtro == FiltroTarefas.CONCLUIDAS,
+                            onClick = { viewModel.alterarFiltro(FiltroTarefas.CONCLUIDAS) }
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(R.string.secao_tarefas),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 16.dp)
+                    )
+                }
+            }
+
+            if (uiState.tarefasVisiveis.isEmpty()) {
+                item {
+                    val mensagemVazia = if (uiState.totalTarefas == 0) {
+                        stringResource(R.string.lista_vazia)
+                    } else {
+                        stringResource(R.string.lista_sem_resultados)
+                    }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                    ) {
+                        Text(
+                            text = mensagemVazia,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 36.dp)
+                        )
+                    }
+                }
+            } else {
+                items(
+                    items = uiState.tarefasVisiveis,
+                    key = { it.id }
+                ) { tarefa ->
+                    TarefaCard(
+                        tarefa = tarefa,
+                        atrasada = DataUtils.estaAtrasada(tarefa, hoje),
+                        onAlternarConclusao = { concluida ->
+                            viewModel.alternarConclusao(tarefa, concluida)
+                        },
+                        onEditar = { viewModel.abrirDialogoEditarTarefa(tarefa) },
+                        onExcluir = { viewModel.solicitarExclusao(tarefa) }
+                    )
                 }
             }
         }
@@ -263,7 +268,7 @@ fun ListaDeTarefasScreen(
                                 duration = SnackbarDuration.Short
                             )
                             if (resultado == SnackbarResult.ActionPerformed) {
-                                viewModel.desfazerExclusao()
+                                viewModel.desfazerExclusao(tarefa)
                             }
                         }
                     }
@@ -418,10 +423,11 @@ private fun TarefaEdicaoDialog(
     onDismiss: () -> Unit,
     onSalvar: (titulo: String, data: String?) -> Unit
 ) {
-    val context = LocalContext.current
     var titulo by rememberSaveable(tarefa?.id) { mutableStateOf(tarefa?.titulo.orEmpty()) }
     var data by rememberSaveable(tarefa?.id) { mutableStateOf(tarefa?.data) }
     var erroTitulo by rememberSaveable(tarefa?.id) { mutableStateOf(false) }
+    var erroDataPassada by rememberSaveable(tarefa?.id) { mutableStateOf(false) }
+    var exibirCalendario by rememberSaveable(tarefa?.id) { mutableStateOf(false) }
 
     val textoData = DataUtils.formatarDataExibicao(data)
         ?.let { stringResource(R.string.data_formatada, it) }
@@ -458,28 +464,26 @@ private fun TarefaEdicaoDialog(
                 )
 
                 Button(
-                    onClick = {
-                        val calendario = Calendar.getInstance()
-                        DataUtils.parseDataInterna(data)?.let { calendario.time = it }
-                        DatePickerDialog(
-                            context,
-                            { _, ano, mes, dia ->
-                                calendario.set(ano, mes, dia)
-                                data = DataUtils.formatarDataInterna(calendario.time)
-                            },
-                            calendario.get(Calendar.YEAR),
-                            calendario.get(Calendar.MONTH),
-                            calendario.get(Calendar.DAY_OF_MONTH)
-                        ).show()
-                    },
+                    onClick = { exibirCalendario = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(textoData)
                 }
 
+                if (erroDataPassada) {
+                    Text(
+                        text = stringResource(R.string.erro_data_passada),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
                 if (data != null) {
                     TextButton(
-                        onClick = { data = null },
+                        onClick = {
+                            data = null
+                            erroDataPassada = false
+                        },
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text(stringResource(R.string.acao_remover_data))
@@ -496,8 +500,10 @@ private fun TarefaEdicaoDialog(
             TextButton(
                 onClick = {
                     val limpo = titulo.trim()
-                    if (limpo.isEmpty()) {
-                        erroTitulo = true
+                    val dataInvalida = tarefa == null && DataUtils.ehDataAnteriorAHoje(data)
+                    if (limpo.isEmpty() || dataInvalida) {
+                        erroTitulo = limpo.isEmpty()
+                        erroDataPassada = dataInvalida
                     } else {
                         onSalvar(limpo, data)
                     }
@@ -507,4 +513,77 @@ private fun TarefaEdicaoDialog(
             }
         }
     )
+
+    if (exibirCalendario) {
+        SeletorDeData(
+            dataInicial = data,
+            bloquearPassado = tarefa == null,
+            onDismiss = { exibirCalendario = false },
+            onSelecionar = {
+                data = it
+                erroDataPassada = false
+                exibirCalendario = false
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SeletorDeData(
+    dataInicial: String?,
+    bloquearPassado: Boolean,
+    onDismiss: () -> Unit,
+    onSelecionar: (String) -> Unit
+) {
+    val hoje = DataUtils.hojeIso()
+    val inicioHoje = DataUtils.dataParaMillisUtc(hoje) ?: 0L
+    val datasPermitidas = object : SelectableDates {
+        override fun isSelectableDate(utcTimeMillis: Long) =
+            !bloquearPassado || utcTimeMillis >= inicioHoje
+
+        override fun isSelectableYear(year: Int) =
+            !bloquearPassado || year >= hoje.take(4).toInt()
+    }
+    val estado = rememberDatePickerState(
+        initialSelectedDateMillis = DataUtils.dataParaMillisUtc(dataInicial),
+        selectableDates = datasPermitidas
+    )
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        // Limita a altura para os botões não saírem da tela em paisagem.
+        modifier = Modifier.heightIn(max = LocalConfiguration.current.screenHeightDp.dp - 48.dp),
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.acao_cancelar))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    estado.selectedDateMillis?.let { onSelecionar(DataUtils.millisUtcParaData(it)) }
+                },
+                enabled = estado.selectedDateMillis != null
+            ) {
+                Text(stringResource(R.string.acao_confirmar))
+            }
+        }
+    ) {
+        // A rolagem mantém o calendário utilizável em paisagem.
+        DatePicker(
+            state = estado,
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            // Formato curto: o título padrão corta o ano em português.
+            headline = {
+                Text(
+                    text = estado.selectedDateMillis
+                        ?.let { DataUtils.formatarDataExibicao(DataUtils.millisUtcParaData(it)) }
+                        ?: stringResource(R.string.sem_data),
+                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 12.dp),
+                    maxLines = 1
+                )
+            }
+        )
+    }
 }

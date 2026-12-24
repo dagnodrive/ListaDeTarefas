@@ -15,10 +15,12 @@
     <string name="acao_excluir">Excluir</string>
     <string name="acao_cancelar">Cancelar</string>
     <string name="acao_salvar">Salvar</string>
+    <string name="acao_confirmar">OK</string>
     <string name="titulo_confirmar_exclusao">Excluir tarefa</string>
     <string name="mensagem_confirmar_exclusao">Deseja excluir a tarefa \"%s\"?</string>
     <string name="hint_titulo_tarefa">Título da tarefa</string>
     <string name="erro_titulo_vazio">Informe um título</string>
+    <string name="erro_data_passada">A data não pode ser anterior à data atual</string>
     <string name="escolher_data_opcional">Escolher data (opcional)</string>
     <string name="acao_remover_data">Remover data</string>
     <string name="dialogo_nova_tarefa">Nova tarefa</string>

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.exemplo.listadetarefas.data.TarefaRepository
+import com.exemplo.listadetarefas.model.DataUtils
 import com.exemplo.listadetarefas.model.Tarefa
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -42,7 +43,6 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
 
     private val repository = TarefaRepository(application.applicationContext)
     private val controles = MutableStateFlow(ControlesUi())
-    private var ultimaTarefaExcluida: Tarefa? = null
 
     val uiState: StateFlow<TarefaUiState> = combine(
         repository.tarefasFlow,
@@ -110,6 +110,7 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
         val tituloLimpo = titulo.trim()
         if (tituloLimpo.isEmpty()) return
         val emEdicao = controles.value.tarefaEmEdicao
+        if (emEdicao == null && DataUtils.ehDataAnteriorAHoje(data)) return
         fecharDialogoEdicao()
         viewModelScope.launch {
             if (emEdicao == null) {
@@ -136,16 +137,13 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
 
     fun confirmarExclusao() {
         val tarefa = controles.value.tarefaParaExcluir ?: return
-        ultimaTarefaExcluida = tarefa
         controles.update { it.copy(tarefaParaExcluir = null) }
         viewModelScope.launch {
             repository.excluir(tarefa.id)
         }
     }
 
-    fun desfazerExclusao() {
-        val tarefa = ultimaTarefaExcluida ?: return
-        ultimaTarefaExcluida = null
+    fun desfazerExclusao(tarefa: Tarefa) {
         viewModelScope.launch {
             repository.restaurar(tarefa)
         }

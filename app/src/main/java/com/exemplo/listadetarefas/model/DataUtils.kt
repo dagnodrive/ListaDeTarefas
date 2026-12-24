@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 object DataUtils {
     private val ptBrLocale = Locale.forLanguageTag("pt-BR")
@@ -14,6 +15,18 @@ object DataUtils {
     }
 
     private fun criarFormatoExibicao() = SimpleDateFormat("dd/MM/yyyy", ptBrLocale)
+
+    // O DatePicker do Material 3 representa cada dia como meia-noite em UTC.
+    private fun criarFormatoUtc() = criarFormatoInterno().apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
+
+    fun dataParaMillisUtc(data: String?): Long? {
+        if (parseDataInterna(data) == null) return null
+        return data?.let { criarFormatoUtc().parse(it)?.time }
+    }
+
+    fun millisUtcParaData(millis: Long): String = criarFormatoUtc().format(Date(millis))
 
     fun parseDataInterna(data: String?): Date? {
         if (data.isNullOrBlank()) return null
@@ -31,9 +44,13 @@ object DataUtils {
 
     fun hojeIso(): String = criarFormatoInterno().format(Calendar.getInstance().time)
 
-    fun estaAtrasada(tarefa: Tarefa, hoje: String = hojeIso()): Boolean {
-        val data = tarefa.data ?: return false
-        if (tarefa.concluida) return false
+    fun ehDataAnteriorAHoje(data: String?, hoje: String = hojeIso()): Boolean {
+        if (data.isNullOrBlank()) return false
         return parseDataInterna(data) != null && data < hoje
+    }
+
+    fun estaAtrasada(tarefa: Tarefa, hoje: String = hojeIso()): Boolean {
+        if (tarefa.concluida) return false
+        return ehDataAnteriorAHoje(tarefa.data, hoje)
     }
 }

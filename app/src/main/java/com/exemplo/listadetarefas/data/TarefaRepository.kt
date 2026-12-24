@@ -19,7 +19,11 @@ import org.json.JSONException
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "tarefas_prefs")
 
-class TarefaRepository(private val context: Context) {
+class TarefaRepository internal constructor(
+    private val context: Context,
+    private val dataStore: DataStore<Preferences>
+) {
+    constructor(context: Context) : this(context, context.dataStore)
 
     private val chaveLista = stringPreferencesKey("lista_json")
     private val json = Json {
@@ -27,11 +31,11 @@ class TarefaRepository(private val context: Context) {
         encodeDefaults = true
     }
 
-    val tarefasFlow: Flow<List<Tarefa>> = context.dataStore.data
+    val tarefasFlow: Flow<List<Tarefa>> = dataStore.data
         .map { prefs ->
             val salvo = prefs[chaveLista]
             if (salvo != null) {
-                decodificarLista(salvo)
+                decodificarLista(salvo) ?: emptyList()
             } else {
                 migrarLegadoSeExistir()
             }
@@ -77,14 +81,20 @@ class TarefaRepository(private val context: Context) {
     }
 
     private suspend fun atualizarLista(transform: (List<Tarefa>) -> List<Tarefa>) {
-        context.dataStore.edit { prefs ->
-            val atual = prefs[chaveLista]?.let { decodificarLista(it) } ?: migrarLegadoSeExistir()
+        dataStore.edit { prefs ->
+            val salvo = prefs[chaveLista]
+            val atual = if (salvo != null) {
+                // Dados ilegíveis não podem ser substituídos: a alteração é descartada.
+                decodificarLista(salvo) ?: return@edit
+            } else {
+                migrarLegadoSeExistir()
+            }
             val novaLista = transform(atual)
             prefs[chaveLista] = json.encodeToString(novaLista)
         }
     }
 
-    private fun decodificarLista(conteudo: String): List<Tarefa> {
+    private fun decodificarLista(conteudo: String): List<Tarefa>? {
         return try {
             json.decodeFromString<List<Tarefa>>(conteudo)
                 .mapNotNull { tarefa ->
@@ -95,7 +105,7 @@ class TarefaRepository(private val context: Context) {
                 }
         } catch (e: SerializationException) {
             Log.e(TAG, "Falha ao desserializar tarefas", e)
-            emptyList()
+            null
         }
     }
 
