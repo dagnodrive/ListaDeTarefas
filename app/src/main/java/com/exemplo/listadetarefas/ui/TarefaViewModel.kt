@@ -1,8 +1,12 @@
 package com.exemplo.listadetarefas.ui
 
 import android.app.Application
+import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.exemplo.listadetarefas.R
+import com.exemplo.listadetarefas.data.DadosIlegiveisException
 import com.exemplo.listadetarefas.data.TarefaRepository
 import com.exemplo.listadetarefas.model.DataUtils
 import com.exemplo.listadetarefas.model.Tarefa
@@ -13,6 +17,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 enum class FiltroTarefas {
     TODAS,
@@ -28,7 +33,8 @@ data class TarefaUiState(
     val termoBusca: String = "",
     val exibirDialogoEdicao: Boolean = false,
     val tarefaEmEdicao: Tarefa? = null,
-    val tarefaParaExcluir: Tarefa? = null
+    val tarefaParaExcluir: Tarefa? = null,
+    @StringRes val mensagemErro: Int? = null
 )
 
 private data class ControlesUi(
@@ -36,12 +42,18 @@ private data class ControlesUi(
     val termoBusca: String = "",
     val exibirDialogoEdicao: Boolean = false,
     val tarefaEmEdicao: Tarefa? = null,
-    val tarefaParaExcluir: Tarefa? = null
+    val tarefaParaExcluir: Tarefa? = null,
+    @StringRes val mensagemErro: Int? = null
 )
 
-class TarefaViewModel(application: Application) : AndroidViewModel(application) {
+class TarefaViewModel internal constructor(
+    application: Application,
+    private val repository: TarefaRepository
+) : AndroidViewModel(application) {
 
-    private val repository = TarefaRepository(application.applicationContext)
+    constructor(application: Application) :
+        this(application, TarefaRepository(application.applicationContext))
+
     private val controles = MutableStateFlow(ControlesUi())
 
     val uiState: StateFlow<TarefaUiState> = combine(
@@ -72,7 +84,8 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
             termoBusca = estadoControles.termoBusca,
             exibirDialogoEdicao = estadoControles.exibirDialogoEdicao,
             tarefaEmEdicao = estadoControles.tarefaEmEdicao,
-            tarefaParaExcluir = estadoControles.tarefaParaExcluir
+            tarefaParaExcluir = estadoControles.tarefaParaExcluir,
+            mensagemErro = estadoControles.mensagemErro
         )
     }.stateIn(
         scope = viewModelScope,
@@ -112,7 +125,7 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
         val emEdicao = controles.value.tarefaEmEdicao
         if (emEdicao == null && DataUtils.ehDataAnteriorAHoje(data)) return
         fecharDialogoEdicao()
-        viewModelScope.launch {
+        gravar {
             if (emEdicao == null) {
                 repository.adicionar(tituloLimpo, data)
             } else {
@@ -122,7 +135,7 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun alternarConclusao(tarefa: Tarefa, concluida: Boolean) {
-        viewModelScope.launch {
+        gravar {
             repository.alternarConclusao(tarefa.id, concluida)
         }
     }
@@ -138,14 +151,35 @@ class TarefaViewModel(application: Application) : AndroidViewModel(application) 
     fun confirmarExclusao() {
         val tarefa = controles.value.tarefaParaExcluir ?: return
         controles.update { it.copy(tarefaParaExcluir = null) }
-        viewModelScope.launch {
+        gravar {
             repository.excluir(tarefa.id)
         }
     }
 
     fun desfazerExclusao(tarefa: Tarefa) {
-        viewModelScope.launch {
+        gravar {
             repository.restaurar(tarefa)
         }
+    }
+
+    fun erroExibido() {
+        controles.update { it.copy(mensagemErro = null) }
+    }
+
+    private fun gravar(operacao: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                operacao()
+            } catch (e: DadosIlegiveisException) {
+                informarErro(R.string.erro_dados_ilegiveis, e)
+            } catch (e: IOException) {
+                informarErro(R.string.erro_gravar, e)
+            }
+        }
+    }
+
+    private fun informarErro(@StringRes mensagem: Int, causa: IOException) {
+        Log.e("TarefaViewModel", "Falha ao gravar tarefas", causa)
+        controles.update { it.copy(mensagemErro = mensagem) }
     }
 }

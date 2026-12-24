@@ -136,11 +136,16 @@ class TarefaRepositoryTest {
         mockStatic(Log::class.java).use {
             assertTrue(repository.tarefasFlow.first().isEmpty())
 
-            repository.adicionar("Nova", null)
-            repository.editar(1L, "Editada", null)
-            repository.alternarConclusao(1L, true)
-            repository.excluir(1L)
-            repository.restaurar(Tarefa(id = 2L, titulo = "Restaurada"))
+            listOf<suspend () -> Unit>(
+                { repository.adicionar("Nova", null) },
+                { repository.editar(1L, "Editada", null) },
+                { repository.alternarConclusao(1L, true) },
+                { repository.excluir(1L) },
+                { repository.restaurar(Tarefa(id = 2L, titulo = "Restaurada")) }
+            ).forEach { gravacao ->
+                val falha = runCatching { gravacao() }.exceptionOrNull()
+                assertTrue(falha is DadosIlegiveisException)
+            }
         }
 
         assertEquals(conteudoIlegivel, dataStore.data.first()[chave])

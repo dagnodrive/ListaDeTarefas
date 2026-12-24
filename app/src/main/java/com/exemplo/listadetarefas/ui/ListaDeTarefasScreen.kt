@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +73,16 @@ fun ListaDeTarefasScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    val textoErro = uiState.mensagemErro?.let { stringResource(it) }
+    LaunchedEffect(textoErro) {
+        if (textoErro != null) {
+            // Substitui um aviso de sucesso que já esteja na tela, como "Tarefa excluída".
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message = textoErro, duration = SnackbarDuration.Long)
+            viewModel.erroExibido()
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

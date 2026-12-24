@@ -16,8 +16,12 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import org.json.JSONArray
 import org.json.JSONException
+import java.io.IOException
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "tarefas_prefs")
+
+/** Os dados salvos existem, mas não podem ser lidos; nada é gravado por cima deles. */
+class DadosIlegiveisException : IOException("Dados salvos ilegíveis")
 
 class TarefaRepository internal constructor(
     private val context: Context,
@@ -85,7 +89,7 @@ class TarefaRepository internal constructor(
             val salvo = prefs[chaveLista]
             val atual = if (salvo != null) {
                 // Dados ilegíveis não podem ser substituídos: a alteração é descartada.
-                decodificarLista(salvo) ?: return@edit
+                decodificarLista(salvo) ?: throw DadosIlegiveisException()
             } else {
                 migrarLegadoSeExistir()
             }
