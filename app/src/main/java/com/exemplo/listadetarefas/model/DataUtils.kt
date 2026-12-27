@@ -49,6 +49,13 @@ object DataUtils {
         return parseDataInterna(data) != null && data < hoje
     }
 
+    /**
+     * Menor data aceita no diálogo: hoje ou, se for anterior, a data que a tarefa já tem.
+     * Assim uma tarefa atrasada mantém a data e uma futura pode ser adiantada até hoje.
+     */
+    fun dataMinimaPermitida(dataAtual: String?, hoje: String = hojeIso()): String =
+        if (dataAtual != null && ehDataAnteriorAHoje(dataAtual, hoje)) dataAtual else hoje
+
     fun estaAtrasada(tarefa: Tarefa, hoje: String = hojeIso()): Boolean {
         if (tarefa.concluida) return false
         return ehDataAnteriorAHoje(tarefa.data, hoje)

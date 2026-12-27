@@ -26,6 +26,23 @@ class DataUtilsTest {
     }
 
     @Test
+    fun dataMinimaPermitida_semDataAnteriorUsaHoje() {
+        assertEquals("2026-12-23", DataUtils.dataMinimaPermitida(null, hoje = "2026-12-23"))
+        assertEquals("2026-12-23", DataUtils.dataMinimaPermitida("invalida", hoje = "2026-12-23"))
+        assertEquals("2026-12-23", DataUtils.dataMinimaPermitida("2026-12-23", hoje = "2026-12-23"))
+    }
+
+    @Test
+    fun dataMinimaPermitida_tarefaFuturaPodeSerAdiantadaAteHoje() {
+        assertEquals("2026-12-23", DataUtils.dataMinimaPermitida("2027-01-20", hoje = "2026-12-23"))
+    }
+
+    @Test
+    fun dataMinimaPermitida_tarefaAtrasadaMantemAData() {
+        assertEquals("2026-12-01", DataUtils.dataMinimaPermitida("2026-12-01", hoje = "2026-12-23"))
+    }
+
+    @Test
     fun formatarDataExibicao_formataEmPtBr() {
         assertEquals("23/12/2026", DataUtils.formatarDataExibicao("2026-12-23"))
     }

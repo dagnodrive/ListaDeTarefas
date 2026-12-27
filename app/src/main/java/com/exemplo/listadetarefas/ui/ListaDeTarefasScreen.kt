@@ -511,10 +511,12 @@ private fun TarefaEdicaoDialog(
             TextButton(
                 onClick = {
                     val limpo = titulo.trim()
-                    val dataInvalida = tarefa == null && DataUtils.ehDataAnteriorAHoje(data)
-                    if (limpo.isEmpty() || dataInvalida) {
+                    val dataMinima = DataUtils.dataMinimaPermitida(tarefa?.data)
+                    val dataValida = data == null || data!! >= dataMinima
+
+                    if (limpo.isEmpty() || !dataValida) {
                         erroTitulo = limpo.isEmpty()
-                        erroDataPassada = dataInvalida
+                        erroDataPassada = !dataValida
                     } else {
                         onSalvar(limpo, data)
                     }
@@ -528,7 +530,7 @@ private fun TarefaEdicaoDialog(
     if (exibirCalendario) {
         SeletorDeData(
             dataInicial = data,
-            bloquearPassado = tarefa == null,
+            dataMinima = DataUtils.dataMinimaPermitida(tarefa?.data),
             onDismiss = { exibirCalendario = false },
             onSelecionar = {
                 data = it
@@ -543,18 +545,13 @@ private fun TarefaEdicaoDialog(
 @Composable
 private fun SeletorDeData(
     dataInicial: String?,
-    bloquearPassado: Boolean,
+    dataMinima: String,
     onDismiss: () -> Unit,
     onSelecionar: (String) -> Unit
 ) {
-    val hoje = DataUtils.hojeIso()
-    val inicioHoje = DataUtils.dataParaMillisUtc(hoje) ?: 0L
+    val dataMinimaMillis = DataUtils.dataParaMillisUtc(dataMinima) ?: 0L
     val datasPermitidas = object : SelectableDates {
-        override fun isSelectableDate(utcTimeMillis: Long) =
-            !bloquearPassado || utcTimeMillis >= inicioHoje
-
-        override fun isSelectableYear(year: Int) =
-            !bloquearPassado || year >= hoje.take(4).toInt()
+        override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= dataMinimaMillis
     }
     val estado = rememberDatePickerState(
         initialSelectedDateMillis = DataUtils.dataParaMillisUtc(dataInicial),
