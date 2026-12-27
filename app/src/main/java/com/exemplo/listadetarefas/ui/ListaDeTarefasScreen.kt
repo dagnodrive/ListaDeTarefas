@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -69,7 +70,8 @@ import com.exemplo.listadetarefas.model.Tarefa
 fun ListaDeTarefasScreen(
     viewModel: TarefaViewModel,
     nomeUsuario: String,
-    onSair: () -> Unit
+    onSair: () -> Unit,
+    onExcluirConta: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -274,6 +276,18 @@ fun ListaDeTarefasScreen(
                         onEditar = { viewModel.abrirDialogoEditarTarefa(tarefa) },
                         onExcluir = { viewModel.solicitarExclusao(tarefa) }
                     )
+                }
+            }
+
+            // No fim da lista, longe das ações do dia a dia.
+            item {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TextButton(onClick = onExcluirConta) {
+                        Text(
+                            text = stringResource(R.string.acao_excluir_conta),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
         }

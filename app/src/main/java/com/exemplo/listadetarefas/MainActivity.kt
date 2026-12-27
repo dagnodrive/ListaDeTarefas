@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.exemplo.listadetarefas.data.TarefaRepository
 import com.exemplo.listadetarefas.ui.ContaViewModel
+import com.exemplo.listadetarefas.ui.DialogoExcluirConta
 import com.exemplo.listadetarefas.ui.ListaDeTarefasScreen
 import com.exemplo.listadetarefas.ui.TarefaViewModel
 import com.exemplo.listadetarefas.ui.TelaLogin
@@ -53,6 +54,9 @@ private fun MainActivity.App() {
         val tarefas = viewModel(key = "tarefas-${usuario.id}") {
             TarefaViewModel(application, TarefaRepository(applicationContext, usuario.id))
         }
-        ListaDeTarefasScreen(tarefas, usuario.nome, contas::sair)
+        ListaDeTarefasScreen(tarefas, usuario.nome, contas::sair, contas::pedirExclusao)
+        if (conta.excluindo) {
+            DialogoExcluirConta(conta, contas::confirmarExclusao, contas::cancelarExclusao)
+        }
     }
 }

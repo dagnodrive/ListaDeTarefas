@@ -20,6 +20,8 @@ data class ContaUiState(
     val usuario: Usuario? = null,
     val criandoConta: Boolean = false,
     val ocupado: Boolean = false,
+    /** A confirmação de exclusão da conta está aberta. */
+    val excluindo: Boolean = false,
     @StringRes val erro: Int? = null
 )
 
@@ -78,6 +80,33 @@ class ContaViewModel internal constructor(
 
     fun sair() {
         estado.value = ContaUiState()
+    }
+
+    fun pedirExclusao() {
+        estado.update { it.copy(excluindo = true, erro = null) }
+    }
+
+    fun cancelarExclusao() {
+        estado.update { if (it.ocupado) it else it.copy(excluindo = false, erro = null) }
+    }
+
+    fun confirmarExclusao(senha: String) {
+        val atual = estado.value
+        val usuario = atual.usuario ?: return
+        if (atual.ocupado) return
+        estado.update { it.copy(ocupado = true, erro = null) }
+        viewModelScope.launch {
+            try {
+                estado.value = if (repository.excluir(usuario, senha)) {
+                    ContaUiState()
+                } else {
+                    atual.copy(erro = R.string.erro_senha_incorreta)
+                }
+            } catch (e: IOException) {
+                Log.e("ContaViewModel", "Falha ao excluir a conta", e)
+                estado.value = atual.copy(erro = R.string.erro_contas)
+            }
+        }
     }
 
     private companion object {

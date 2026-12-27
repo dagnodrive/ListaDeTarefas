@@ -40,6 +40,13 @@ class ContaRepository(
         usuario.takeIf { MessageDigest.isEqual(informado.toByteArray(), it.hash.toByteArray()) }
     }
 
+    /** Apaga a conta e as tarefas dela, se a senha conferir. */
+    suspend fun excluir(usuario: Usuario, senha: String): Boolean {
+        if (entrar(usuario.nome, senha)?.id != usuario.id) return false
+        noBanco { dao.excluirComTarefas(usuario.id) }
+        return true
+    }
+
     private fun normalizar(nome: String) = nome.trim().lowercase(Locale.ROOT)
 
     private suspend fun derivar(senha: String, sal: String, algoritmo: String): String =

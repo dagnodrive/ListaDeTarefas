@@ -26,8 +26,31 @@ class ContaRepositoryTest {
             usuarios += usuario.copy(id = id)
             return id
         }
+
+        override suspend fun excluirTarefas(id: Long) {
+            tarefasApagadasDe += id
+        }
+
+        override suspend fun excluir(id: Long) {
+            usuarios.removeAll { it.id == id }
+        }
     }
+    private val tarefasApagadasDe = mutableListOf<Long>()
     private val contas = ContaRepository(dao, Dispatchers.Unconfined)
+
+    @Test
+    fun excluir_exigeASenhaEApagaSoAquelaConta() = runTest {
+        val ana = contas.cadastrar("ana", "segredo1")!!
+        contas.cadastrar("bia", "segredo2")
+
+        assertEquals(false, contas.excluir(ana, "segredo2"))
+        assertEquals(2, usuarios.size)
+        assertTrue(tarefasApagadasDe.isEmpty())
+
+        assertEquals(true, contas.excluir(ana, "segredo1"))
+        assertEquals(listOf("bia"), usuarios.map { it.nome })
+        assertEquals(listOf(ana.id), tarefasApagadasDe)
+    }
 
     @Test
     fun entrar_exigeASenhaCerta() = runTest {

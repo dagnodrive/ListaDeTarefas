@@ -57,4 +57,8 @@
     <string name="erro_usuario_existente">Esse usuário já existe.</string>
     <string name="erro_login">Usuário ou senha incorretos.</string>
     <string name="erro_contas">Não foi possível acessar as contas.</string>
+    <string name="acao_excluir_conta">Excluir conta</string>
+    <string name="titulo_excluir_conta">Excluir conta</string>
+    <string name="mensagem_excluir_conta">A conta "%1$s" e todas as tarefas dela serão apagadas. Não há como desfazer. Digite sua senha para confirmar.</string>
+    <string name="erro_senha_incorreta">Senha incorreta.</string>
 </resources>
