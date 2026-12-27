@@ -30,7 +30,14 @@ private val LightColorScheme = lightColorScheme(
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFF9DEDC),
     onErrorContainer = Color(0xFF601410),
-    outline = Color(0xFFC4D1CA)
+    outline = Color(0xFFC4D1CA),
+    outlineVariant = Color(0xFFD5E0DA),
+    // Fundos de janelas, menus e cartões; sem eles o Material usa tons lilás.
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF7FAF8),
+    surfaceContainer = Color(0xFFF2F6F3),
+    surfaceContainerHigh = Color(0xFFEDF3EF),
+    surfaceContainerHighest = Color(0xFFE6EEE9)
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -52,7 +59,13 @@ private val DarkColorScheme = darkColorScheme(
     onError = Color(0xFF601410),
     errorContainer = Color(0xFF5C2320),
     onErrorContainer = Color(0xFFF9DEDC),
-    outline = Color(0xFF3E4D46)
+    outline = Color(0xFF3E4D46),
+    outlineVariant = Color(0xFF34423C),
+    surfaceContainerLowest = Color(0xFF0C120F),
+    surfaceContainerLow = Color(0xFF17201C),
+    surfaceContainer = Color(0xFF1B2520),
+    surfaceContainerHigh = Color(0xFF212C27),
+    surfaceContainerHighest = Color(0xFF2B3731)
 )
 
 @Composable
