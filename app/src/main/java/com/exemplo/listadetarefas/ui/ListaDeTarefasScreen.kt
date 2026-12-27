@@ -152,6 +152,8 @@ fun ListaDeTarefasScreen(
 
                     Button(
                         onClick = viewModel::abrirDialogoNovaTarefa,
+                        // Sem leitura, nada pode ser gravado: o texto digitado seria perdido.
+                        enabled = !uiState.falhaLeitura,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp),
