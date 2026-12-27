@@ -31,6 +31,7 @@ out/
 # Keystore / signing
 *.jks
 *.keystore
+keystore.properties
 
 # Logs & profiling
 *.log
