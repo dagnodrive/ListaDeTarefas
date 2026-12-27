@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.exemplo.listadetarefas.model.Tarefa
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -13,17 +12,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.mockito.Mockito.mockStatic
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
 class TarefaRepositoryTest {
-
-    @get:Rule
-    val tempFolder = TemporaryFolder()
 
     private fun criarRepository(scope: CoroutineScope): TarefaRepository {
         val sharedPrefs = mock(SharedPreferences::class.java)
@@ -32,10 +26,7 @@ class TarefaRepositoryTest {
         val context = mock(Context::class.java)
         `when`(context.getSharedPreferences("tarefas", Context.MODE_PRIVATE)).thenReturn(sharedPrefs)
 
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = scope,
-            produceFile = { tempFolder.newFile("tarefas_prefs.preferences_pb") }
-        )
+        val dataStore = DataStoreEmMemoria()
         return TarefaRepository(context, dataStore)
     }
 
@@ -126,10 +117,7 @@ class TarefaRepositoryTest {
     fun testDadosIlegiveis_naoSaoSobrescritos() = runTest {
         val chave = stringPreferencesKey("lista_json")
         val conteudoIlegivel = "[{\"id\":1,\"titulo\":\"Importante\""
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = backgroundScope,
-            produceFile = { tempFolder.newFile("tarefas_ilegiveis.preferences_pb") }
-        )
+        val dataStore = DataStoreEmMemoria()
         dataStore.edit { it[chave] = conteudoIlegivel }
         val repository = TarefaRepository(mock(Context::class.java), dataStore)
 
@@ -150,5 +138,25 @@ class TarefaRepositoryTest {
         }
 
         assertEquals(conteudoIlegivel, dataStore.data.first()[chave])
+    }
+
+    @Test
+    fun testDadosAntigosIlegiveis_naoViramListaVazia() = runTest {
+        val sharedPrefs = mock(SharedPreferences::class.java)
+        `when`(sharedPrefs.getString("lista", null)).thenReturn("[{\"id\":1")
+        val context = mock(Context::class.java)
+        `when`(context.getSharedPreferences("tarefas", Context.MODE_PRIVATE)).thenReturn(sharedPrefs)
+        val dataStore = DataStoreEmMemoria()
+        val repository = TarefaRepository(context, dataStore)
+
+        mockStatic(Log::class.java).use {
+            val falhaLeitura = runCatching { repository.tarefasFlow.first() }.exceptionOrNull()
+            assertTrue(falhaLeitura is DadosIlegiveisException)
+
+            val falhaGravacao = runCatching { repository.adicionar("Nova", null) }.exceptionOrNull()
+            assertTrue(falhaGravacao is DadosIlegiveisException)
+        }
+
+        assertTrue(dataStore.data.first().asMap().isEmpty())
     }
 }

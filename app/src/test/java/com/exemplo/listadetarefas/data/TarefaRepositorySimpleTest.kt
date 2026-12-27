@@ -2,22 +2,16 @@ package com.exemplo.listadetarefas.data
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
 class TarefaRepositorySimpleTest {
-
-    @get:Rule
-    val tempFolder = TemporaryFolder()
 
     private fun criarRepository(scope: CoroutineScope): TarefaRepository {
         val sharedPrefs = mock(SharedPreferences::class.java)
@@ -26,10 +20,7 @@ class TarefaRepositorySimpleTest {
         val context = mock(Context::class.java)
         `when`(context.getSharedPreferences("tarefas", Context.MODE_PRIVATE)).thenReturn(sharedPrefs)
 
-        val dataStore = PreferenceDataStoreFactory.create(
-            scope = scope,
-            produceFile = { tempFolder.newFile("tarefas_simple_prefs.preferences_pb") }
-        )
+        val dataStore = DataStoreEmMemoria()
         return TarefaRepository(context, dataStore)
     }
 

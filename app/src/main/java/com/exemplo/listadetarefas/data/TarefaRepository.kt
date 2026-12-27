@@ -136,7 +136,8 @@ class TarefaRepository internal constructor(
             }
         } catch (e: JSONException) {
             Log.e(TAG, "Falha ao migrar lista legada de SharedPreferences", e)
-            emptyList()
+            // Uma lista vazia aqui seria gravada por cima e esconderia os dados antigos.
+            throw DadosIlegiveisException()
         }
     }
 

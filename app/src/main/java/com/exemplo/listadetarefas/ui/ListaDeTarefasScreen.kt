@@ -51,7 +51,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -566,10 +567,12 @@ private fun SeletorDeData(
         selectableDates = datasPermitidas
     )
 
+    val alturaJanela = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+
     DatePickerDialog(
         onDismissRequest = onDismiss,
         // Limita a altura para os botões não saírem da tela em paisagem.
-        modifier = Modifier.heightIn(max = LocalConfiguration.current.screenHeightDp.dp - 48.dp),
+        modifier = Modifier.heightIn(max = alturaJanela - 48.dp),
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.acao_cancelar))
