@@ -8,11 +8,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.exemplo.listadetarefas.R
+import com.exemplo.listadetarefas.data.TarefaDao
+import com.exemplo.listadetarefas.data.TarefaDaoEmMemoria
 import com.exemplo.listadetarefas.data.TarefaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -29,7 +30,6 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.mockStatic
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TarefaViewModelTest {
@@ -66,11 +66,7 @@ class TarefaViewModelTest {
         }
 
         mockStatic(Log::class.java).use {
-            val repository = TarefaRepository(mock(Context::class.java), dataStore)
-            val viewModel = TarefaViewModel(mock(Application::class.java), repository)
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.uiState.collect()
-            }
+            val viewModel = criarViewModel(dataStore)
 
             assertTrue(viewModel.uiState.value.falhaLeitura)
         }
@@ -104,20 +100,13 @@ class TarefaViewModelTest {
 
     @Test
     fun falhaAoExcluir_naoOfereceDesfazer() = runTest {
-        val preferencias = preferencesOf(
-            stringPreferencesKey("lista_json") to "[{\"id\":1,\"titulo\":\"A\"}]"
-        )
-        val dataStore = object : DataStore<Preferences> {
-            override val data: Flow<Preferences> = flowOf(preferencias)
-
-            override suspend fun updateData(
-                transform: suspend (t: Preferences) -> Preferences
-            ): Preferences = throw IOException("disco indisponível")
-        }
-
+        val dao = TarefaDaoEmMemoria()
         mockStatic(Log::class.java).use {
-            val viewModel = criarViewModel(dataStore)
-            viewModel.solicitarExclusao(viewModel.uiState.value.tarefasVisiveis.single())
+            val viewModel = criarViewModel(comDados(UMA_TAREFA), dao)
+            val tarefa = viewModel.uiState.value.tarefasVisiveis.single()
+            dao.falharAoGravar = true
+
+            viewModel.solicitarExclusao(tarefa)
             viewModel.confirmarExclusao()
 
             assertNull(viewModel.uiState.value.tarefaExcluida)
@@ -125,26 +114,29 @@ class TarefaViewModelTest {
         }
     }
 
-    /** Executa [teste] com um DataStore em memória que já contém uma tarefa. */
+    /** Executa [teste] com um banco em memória que já contém uma tarefa. */
     private fun comTarefaSalva(teste: (TarefaViewModel) -> Unit) = runTest {
-        val estado = MutableStateFlow(
-            preferencesOf(stringPreferencesKey("lista_json") to "[{\"id\":1,\"titulo\":\"A\"}]")
-        )
-        val dataStore = object : DataStore<Preferences> {
-            override val data: Flow<Preferences> = estado
-
-            override suspend fun updateData(
-                transform: suspend (t: Preferences) -> Preferences
-            ): Preferences = transform(estado.value).also { estado.value = it }
-        }
-
         mockStatic(Log::class.java).use {
-            teste(criarViewModel(dataStore))
+            teste(criarViewModel(comDados(UMA_TAREFA)))
         }
     }
 
-    private fun TestScope.criarViewModel(dataStore: DataStore<Preferences>): TarefaViewModel {
-        val repository = TarefaRepository(mock(Context::class.java), dataStore)
+    /** Armazenamento anterior ao banco, contendo [salvo]. */
+    private fun comDados(salvo: String): DataStore<Preferences> =
+        object : DataStore<Preferences> {
+            override val data: Flow<Preferences> =
+                flowOf(preferencesOf(stringPreferencesKey("lista_json") to salvo))
+
+            override suspend fun updateData(
+                transform: suspend (t: Preferences) -> Preferences
+            ): Preferences = error("O armazenamento anterior não deve ser gravado")
+        }
+
+    private fun TestScope.criarViewModel(
+        dataStore: DataStore<Preferences>,
+        dao: TarefaDao = TarefaDaoEmMemoria()
+    ): TarefaViewModel {
+        val repository = TarefaRepository(mock(Context::class.java), dataStore, dao)
         val viewModel = TarefaViewModel(mock(Application::class.java), repository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.uiState.collect()
@@ -152,26 +144,11 @@ class TarefaViewModelTest {
         return viewModel
     }
 
-    /** O DataStore falso lê [salvo] e falha com IOException se a gravação chegar ao disco. */
     private fun verificarErro(salvo: String, esperado: Int) = runTest {
-        val preferencias = preferencesOf(stringPreferencesKey("lista_json") to salvo)
-        val dataStore = object : DataStore<Preferences> {
-            override val data: Flow<Preferences> = flowOf(preferencias)
-
-            override suspend fun updateData(
-                transform: suspend (t: Preferences) -> Preferences
-            ): Preferences {
-                transform(preferencias)
-                throw IOException("disco indisponível")
-            }
-        }
+        val dao = TarefaDaoEmMemoria().apply { falharAoGravar = true }
 
         mockStatic(Log::class.java).use {
-            val repository = TarefaRepository(mock(Context::class.java), dataStore)
-            val viewModel = TarefaViewModel(mock(Application::class.java), repository)
-            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.uiState.collect()
-            }
+            val viewModel = criarViewModel(comDados(salvo), dao)
 
             viewModel.salvarTarefa("Nova", null)
             assertEquals(esperado, viewModel.uiState.value.mensagemErro)
@@ -179,5 +156,9 @@ class TarefaViewModelTest {
             viewModel.erroExibido()
             assertNull(viewModel.uiState.value.mensagemErro)
         }
+    }
+
+    private companion object {
+        const val UMA_TAREFA = "[{\"id\":1,\"titulo\":\"A\"}]"
     }
 }

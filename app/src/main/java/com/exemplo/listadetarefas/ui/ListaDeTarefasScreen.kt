@@ -61,14 +61,15 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.exemplo.listadetarefas.R
 import com.exemplo.listadetarefas.model.DataUtils
 import com.exemplo.listadetarefas.model.Tarefa
 
 @Composable
 fun ListaDeTarefasScreen(
-    viewModel: TarefaViewModel = viewModel()
+    viewModel: TarefaViewModel,
+    nomeUsuario: String,
+    onSair: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -117,14 +118,23 @@ fun ListaDeTarefasScreen(
         ) {
             item {
                 Column {
-                    Text(
-                        text = stringResource(R.string.subtitulo_topo),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.5.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.subtitulo_topo),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.5.sp
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = onSair) {
+                            Text(stringResource(R.string.acao_sair, nomeUsuario))
+                        }
+                    }
 
                     Text(
                         text = stringResource(R.string.titulo_principal),

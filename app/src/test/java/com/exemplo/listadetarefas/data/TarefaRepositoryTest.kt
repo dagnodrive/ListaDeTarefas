@@ -27,7 +27,7 @@ class TarefaRepositoryTest {
         `when`(context.getSharedPreferences("tarefas", Context.MODE_PRIVATE)).thenReturn(sharedPrefs)
 
         val dataStore = DataStoreEmMemoria()
-        return TarefaRepository(context, dataStore)
+        return TarefaRepository(context, dataStore, TarefaDaoEmMemoria())
     }
 
     @Test
@@ -119,7 +119,7 @@ class TarefaRepositoryTest {
         val conteudoIlegivel = "[{\"id\":1,\"titulo\":\"Importante\""
         val dataStore = DataStoreEmMemoria()
         dataStore.edit { it[chave] = conteudoIlegivel }
-        val repository = TarefaRepository(mock(Context::class.java), dataStore)
+        val repository = TarefaRepository(mock(Context::class.java), dataStore, TarefaDaoEmMemoria())
 
         mockStatic(Log::class.java).use {
             val falhaLeitura = runCatching { repository.tarefasFlow.first() }.exceptionOrNull()
@@ -147,7 +147,7 @@ class TarefaRepositoryTest {
         val context = mock(Context::class.java)
         `when`(context.getSharedPreferences("tarefas", Context.MODE_PRIVATE)).thenReturn(sharedPrefs)
         val dataStore = DataStoreEmMemoria()
-        val repository = TarefaRepository(context, dataStore)
+        val repository = TarefaRepository(context, dataStore, TarefaDaoEmMemoria())
 
         mockStatic(Log::class.java).use {
             val falhaLeitura = runCatching { repository.tarefasFlow.first() }.exceptionOrNull()

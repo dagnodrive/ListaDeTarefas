@@ -21,7 +21,7 @@ class TarefaRepositorySimpleTest {
         `when`(context.getSharedPreferences("tarefas", Context.MODE_PRIVATE)).thenReturn(sharedPrefs)
 
         val dataStore = DataStoreEmMemoria()
-        return TarefaRepository(context, dataStore)
+        return TarefaRepository(context, dataStore, TarefaDaoEmMemoria())
     }
 
     @Test

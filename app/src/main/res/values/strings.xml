@@ -40,4 +40,21 @@
     <string name="lista_falha_leitura">Os dados salvos não puderam ser lidos.\n\nNada foi apagado.</string>
     <string name="erro_gravar">Não foi possível salvar a alteração. Tente novamente.</string>
     <string name="erro_dados_ilegiveis">Os dados salvos não puderam ser lidos. A alteração não foi gravada.</string>
+    <string name="titulo_entrar">Entrar</string>
+    <string name="titulo_criar_conta">Criar conta</string>
+    <string name="campo_usuario">Usuário</string>
+    <string name="campo_senha">Senha</string>
+    <string name="campo_confirmar_senha">Repita a senha</string>
+    <string name="acao_entrar">Entrar</string>
+    <string name="acao_criar_conta">Criar conta</string>
+    <string name="acao_nova_conta">Criar uma conta nova</string>
+    <string name="acao_ja_tenho_conta">Já tenho conta</string>
+    <string name="acao_sair">Sair (%1$s)</string>
+    <string name="aviso_sem_recuperacao">Guarde sua senha: não há como recuperá-la.</string>
+    <string name="erro_campos_vazios">Informe usuário e senha.</string>
+    <string name="erro_senha_curta">A senha precisa de pelo menos 6 caracteres.</string>
+    <string name="erro_senhas_diferentes">As senhas não são iguais.</string>
+    <string name="erro_usuario_existente">Esse usuário já existe.</string>
+    <string name="erro_login">Usuário ou senha incorretos.</string>
+    <string name="erro_contas">Não foi possível acessar as contas.</string>
 </resources>

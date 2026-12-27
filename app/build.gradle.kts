@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.google.devtools.ksp")
 }
 android {
     namespace = "com.exemplo.listadetarefas"
@@ -33,7 +34,15 @@ android {
     }
 }
 
+ksp {
+    // Histórico do esquema, necessário para migrar o banco em versões futuras.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
+    implementation("androidx.room:room-runtime:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
+
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")

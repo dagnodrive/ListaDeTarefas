@@ -6,7 +6,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.exemplo.listadetarefas.data.TarefaRepository
+import com.exemplo.listadetarefas.ui.ContaViewModel
 import com.exemplo.listadetarefas.ui.ListaDeTarefasScreen
+import com.exemplo.listadetarefas.ui.TarefaViewModel
+import com.exemplo.listadetarefas.ui.TelaLogin
 import com.exemplo.listadetarefas.ui.theme.ListaDeTarefasTheme
 import java.util.Locale
 
@@ -26,8 +34,25 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ListaDeTarefasTheme {
-                ListaDeTarefasScreen()
+                App()
             }
         }
+    }
+}
+
+@Composable
+private fun MainActivity.App() {
+    val contas: ContaViewModel = viewModel()
+    val conta by contas.uiState.collectAsStateWithLifecycle()
+    val usuario = conta.usuario
+
+    if (usuario == null) {
+        TelaLogin(conta, contas::confirmar, contas::alternarModo)
+    } else {
+        // A chave por conta impede que um usuário veja o estado deixado por outro.
+        val tarefas = viewModel(key = "tarefas-${usuario.id}") {
+            TarefaViewModel(application, TarefaRepository(applicationContext, usuario.id))
+        }
+        ListaDeTarefasScreen(tarefas, usuario.nome, contas::sair)
     }
 }

@@ -62,9 +62,6 @@ class TarefaViewModel internal constructor(
     private val repository: TarefaRepository
 ) : AndroidViewModel(application) {
 
-    constructor(application: Application) :
-        this(application, TarefaRepository(application.applicationContext))
-
     private val controles = MutableStateFlow(ControlesUi())
 
     private val leitura = repository.tarefasFlow
