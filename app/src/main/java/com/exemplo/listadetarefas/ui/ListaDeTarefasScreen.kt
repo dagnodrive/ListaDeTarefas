@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -136,8 +137,11 @@ fun ListaDeTarefasScreen(
                     val textoResumo = when {
                         uiState.falhaLeitura -> stringResource(R.string.resumo_falha_leitura)
                         uiState.totalPendentes == 0 -> stringResource(R.string.resumo_zero)
-                        uiState.totalPendentes == 1 -> stringResource(R.string.resumo_um)
-                        else -> stringResource(R.string.resumo_varios, uiState.totalPendentes)
+                        else -> pluralStringResource(
+                            R.plurals.resumo_pendentes,
+                            uiState.totalPendentes,
+                            uiState.totalPendentes
+                        )
                     }
                     Text(
                         text = textoResumo,

@@ -6,8 +6,10 @@
     <string name="acao_nova_tarefa">+  Nova tarefa</string>
     <string name="secao_tarefas">SUAS TAREFAS</string>
     <string name="resumo_zero">Tudo em dia por aqui.</string>
-    <string name="resumo_um">Você tem 1 tarefa pendente.</string>
-    <string name="resumo_varios">Você tem %d tarefas pendentes.</string>
+    <plurals name="resumo_pendentes">
+        <item quantity="one">Você tem %d tarefa pendente.</item>
+        <item quantity="other">Você tem %d tarefas pendentes.</item>
+    </plurals>
     <string name="lista_vazia">Sua lista está vazia\n\nToque em + Nova tarefa para começar.</string>
     <string name="data_formatada">Data: %s</string>
     <string name="sem_data">Sem data definida</string>
