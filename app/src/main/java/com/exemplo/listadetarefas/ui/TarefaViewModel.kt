@@ -37,7 +37,9 @@ data class TarefaUiState(
     val tarefaEmEdicao: Tarefa? = null,
     val tarefaParaExcluir: Tarefa? = null,
     @StringRes val mensagemErro: Int? = null,
-    val falhaLeitura: Boolean = false
+    val falhaLeitura: Boolean = false,
+    /** Tarefa recém-excluída, mantida enquanto o aviso com Desfazer estiver pendente. */
+    val tarefaExcluida: Tarefa? = null
 )
 
 private data class Leitura(
@@ -51,7 +53,8 @@ private data class ControlesUi(
     val exibirDialogoEdicao: Boolean = false,
     val tarefaEmEdicao: Tarefa? = null,
     val tarefaParaExcluir: Tarefa? = null,
-    @StringRes val mensagemErro: Int? = null
+    @StringRes val mensagemErro: Int? = null,
+    val tarefaExcluida: Tarefa? = null
 )
 
 class TarefaViewModel internal constructor(
@@ -101,7 +104,8 @@ class TarefaViewModel internal constructor(
             tarefaEmEdicao = estadoControles.tarefaEmEdicao,
             tarefaParaExcluir = estadoControles.tarefaParaExcluir,
             mensagemErro = estadoControles.mensagemErro,
-            falhaLeitura = falhaLeitura
+            falhaLeitura = falhaLeitura,
+            tarefaExcluida = estadoControles.tarefaExcluida
         )
     }.stateIn(
         scope = viewModelScope,
@@ -169,13 +173,20 @@ class TarefaViewModel internal constructor(
         controles.update { it.copy(tarefaParaExcluir = null) }
         gravar {
             repository.excluir(tarefa.id)
+            controles.update { it.copy(tarefaExcluida = tarefa) }
         }
     }
 
-    fun desfazerExclusao(tarefa: Tarefa) {
+    fun desfazerExclusao() {
+        val tarefa = controles.value.tarefaExcluida ?: return
+        avisoExclusaoEncerrado()
         gravar {
             repository.restaurar(tarefa)
         }
+    }
+
+    fun avisoExclusaoEncerrado() {
+        controles.update { it.copy(tarefaExcluida = null) }
     }
 
     fun erroExibido() {

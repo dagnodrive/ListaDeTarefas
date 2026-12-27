@@ -47,7 +47,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,7 +63,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.exemplo.listadetarefas.R
 import com.exemplo.listadetarefas.model.DataUtils
 import com.exemplo.listadetarefas.model.Tarefa
-import kotlinx.coroutines.launch
 
 @Composable
 fun ListaDeTarefasScreen(
@@ -72,7 +70,6 @@ fun ListaDeTarefasScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
     val textoErro = uiState.mensagemErro?.let { stringResource(it) }
     LaunchedEffect(textoErro) {
@@ -81,6 +78,24 @@ fun ListaDeTarefasScreen(
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(message = textoErro, duration = SnackbarDuration.Long)
             viewModel.erroExibido()
+        }
+    }
+
+    // O pedido de aviso fica no ViewModel, então o Desfazer reaparece após girar a tela.
+    uiState.tarefaExcluida?.let { tarefa ->
+        val mensagemExcluida = stringResource(R.string.mensagem_tarefa_excluida, tarefa.titulo)
+        val acaoDesfazer = stringResource(R.string.acao_desfazer)
+        LaunchedEffect(tarefa) {
+            val resultado = snackbarHostState.showSnackbar(
+                message = mensagemExcluida,
+                actionLabel = acaoDesfazer,
+                duration = SnackbarDuration.Short
+            )
+            if (resultado == SnackbarResult.ActionPerformed) {
+                viewModel.desfazerExclusao()
+            } else {
+                viewModel.avisoExclusaoEncerrado()
+            }
         }
     }
 
@@ -256,8 +271,6 @@ fun ListaDeTarefasScreen(
     }
 
     uiState.tarefaParaExcluir?.let { tarefa ->
-        val mensagemExcluida = stringResource(R.string.mensagem_tarefa_excluida, tarefa.titulo)
-        val acaoDesfazer = stringResource(R.string.acao_desfazer)
         AlertDialog(
             onDismissRequest = viewModel::cancelarExclusao,
             title = { Text(stringResource(R.string.titulo_confirmar_exclusao)) },
@@ -271,19 +284,7 @@ fun ListaDeTarefasScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
-                        viewModel.confirmarExclusao()
-                        scope.launch {
-                            val resultado = snackbarHostState.showSnackbar(
-                                message = mensagemExcluida,
-                                actionLabel = acaoDesfazer,
-                                duration = SnackbarDuration.Short
-                            )
-                            if (resultado == SnackbarResult.ActionPerformed) {
-                                viewModel.desfazerExclusao(tarefa)
-                            }
-                        }
-                    }
+                    onClick = viewModel::confirmarExclusao
                 ) {
                     Text(
                         text = stringResource(R.string.acao_excluir),
