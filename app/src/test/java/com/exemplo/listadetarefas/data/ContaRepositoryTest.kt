@@ -27,6 +27,11 @@ class ContaRepositoryTest {
             return id
         }
 
+        override suspend fun atualizarSenha(id: Long, sal: String, hash: String, algoritmo: String) {
+            val indice = usuarios.indexOfFirst { it.id == id }
+            usuarios[indice] = usuarios[indice].copy(sal = sal, hash = hash, algoritmo = algoritmo)
+        }
+
         override suspend fun excluirTarefas(id: Long) {
             tarefasApagadasDe += id
         }
@@ -37,6 +42,18 @@ class ContaRepositoryTest {
     }
     private val tarefasApagadasDe = mutableListOf<Long>()
     private val contas = ContaRepository(dao, Dispatchers.Unconfined)
+
+    @Test
+    fun trocarSenha_exigeAAtualEPassaAValerANova() = runTest {
+        val ana = contas.cadastrar("ana", "segredo1")!!
+
+        assertEquals(false, contas.trocarSenha(ana, "errada00", "segredo2"))
+        assertNotNull(contas.entrar("ana", "segredo1"))
+
+        assertEquals(true, contas.trocarSenha(ana, "segredo1", "segredo2"))
+        assertNull(contas.entrar("ana", "segredo1"))
+        assertNotNull(contas.entrar("ana", "segredo2"))
+    }
 
     @Test
     fun excluir_exigeASenhaEApagaSoAquelaConta() = runTest {

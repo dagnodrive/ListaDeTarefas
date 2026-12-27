@@ -20,17 +20,27 @@ class ContaRepository(
     suspend fun cadastrar(nome: String, senha: String): Usuario? = noBanco {
         val chave = normalizar(nome)
         if (dao.buscar(chave) != null) return@noBanco null
+        val usuario = comSenha(Usuario(nome = chave, sal = "", hash = "", algoritmo = ""), senha)
+        usuario.copy(id = dao.inserir(usuario))
+    }
+
+    /** Troca a senha, se a atual conferir. */
+    suspend fun trocarSenha(usuario: Usuario, atual: String, nova: String): Boolean {
+        if (entrar(usuario.nome, atual)?.id != usuario.id) return false
+        noBanco {
+            val novo = comSenha(usuario, nova)
+            dao.atualizarSenha(novo.id, novo.sal, novo.hash, novo.algoritmo)
+        }
+        return true
+    }
+
+    /** Devolve [usuario] com um sal novo e o hash de [senha]. */
+    private suspend fun comSenha(usuario: Usuario, senha: String): Usuario {
         val sal = ByteArray(16).also { SecureRandom().nextBytes(it) }.paraHex()
         // O algoritmo fica salvo com a conta: o disponível muda com a versão do Android.
         val algoritmo =
             if (Build.VERSION.SDK_INT >= 26) "PBKDF2WithHmacSHA256" else "PBKDF2WithHmacSHA1"
-        val usuario = Usuario(
-            nome = chave,
-            sal = sal,
-            hash = derivar(senha, sal, algoritmo),
-            algoritmo = algoritmo
-        )
-        usuario.copy(id = dao.inserir(usuario))
+        return usuario.copy(sal = sal, hash = derivar(senha, sal, algoritmo), algoritmo = algoritmo)
     }
 
     /** Devolve a conta se o nome e a senha conferirem. */

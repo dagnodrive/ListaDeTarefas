@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -69,9 +69,7 @@ import com.exemplo.listadetarefas.model.Tarefa
 @Composable
 fun ListaDeTarefasScreen(
     viewModel: TarefaViewModel,
-    nomeUsuario: String,
-    onSair: () -> Unit,
-    onExcluirConta: () -> Unit
+    onAbrirMenu: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -124,6 +122,12 @@ fun ListaDeTarefasScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        IconButton(onClick = onAbrirMenu) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = stringResource(R.string.cd_abrir_menu)
+                            )
+                        }
                         Text(
                             text = stringResource(R.string.subtitulo_topo),
                             style = MaterialTheme.typography.labelMedium.copy(
@@ -133,9 +137,6 @@ fun ListaDeTarefasScreen(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = onSair) {
-                            Text(stringResource(R.string.acao_sair, nomeUsuario))
-                        }
                     }
 
                     Text(
@@ -276,18 +277,6 @@ fun ListaDeTarefasScreen(
                         onEditar = { viewModel.abrirDialogoEditarTarefa(tarefa) },
                         onExcluir = { viewModel.solicitarExclusao(tarefa) }
                     )
-                }
-            }
-
-            // No fim da lista, longe das ações do dia a dia.
-            item {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    TextButton(onClick = onExcluirConta) {
-                        Text(
-                            text = stringResource(R.string.acao_excluir_conta),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
                 }
             }
         }

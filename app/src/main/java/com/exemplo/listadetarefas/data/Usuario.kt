@@ -26,6 +26,9 @@ interface UsuarioDao {
     @Insert
     suspend fun inserir(usuario: Usuario): Long
 
+    @Query("UPDATE usuarios SET sal = :sal, hash = :hash, algoritmo = :algoritmo WHERE id = :id")
+    suspend fun atualizarSenha(id: Long, sal: String, hash: String, algoritmo: String)
+
     @Query("DELETE FROM tarefas WHERE donoId = :id")
     suspend fun excluirTarefas(id: Long)
 
