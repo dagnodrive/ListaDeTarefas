@@ -118,9 +118,10 @@ fun ListaDeTarefasScreen(
                         modifier = Modifier.padding(top = 4.dp)
                     )
 
-                    val textoResumo = when (uiState.totalPendentes) {
-                        0 -> stringResource(R.string.resumo_zero)
-                        1 -> stringResource(R.string.resumo_um)
+                    val textoResumo = when {
+                        uiState.falhaLeitura -> stringResource(R.string.resumo_falha_leitura)
+                        uiState.totalPendentes == 0 -> stringResource(R.string.resumo_zero)
+                        uiState.totalPendentes == 1 -> stringResource(R.string.resumo_um)
                         else -> stringResource(R.string.resumo_varios, uiState.totalPendentes)
                     }
                     Text(
@@ -207,10 +208,10 @@ fun ListaDeTarefasScreen(
 
             if (uiState.tarefasVisiveis.isEmpty()) {
                 item {
-                    val mensagemVazia = if (uiState.totalTarefas == 0) {
-                        stringResource(R.string.lista_vazia)
-                    } else {
-                        stringResource(R.string.lista_sem_resultados)
+                    val mensagemVazia = when {
+                        uiState.falhaLeitura -> stringResource(R.string.lista_falha_leitura)
+                        uiState.totalTarefas == 0 -> stringResource(R.string.lista_vazia)
+                        else -> stringResource(R.string.lista_sem_resultados)
                     }
                     Surface(
                         modifier = Modifier.fillMaxWidth(),

@@ -10,7 +10,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.exemplo.listadetarefas.model.DataUtils
 import com.exemplo.listadetarefas.model.Tarefa
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -35,18 +34,15 @@ class TarefaRepository internal constructor(
         encodeDefaults = true
     }
 
+    /** Falha com [IOException] se os dados não puderem ser lidos, para não parecerem uma lista vazia. */
     val tarefasFlow: Flow<List<Tarefa>> = dataStore.data
         .map { prefs ->
             val salvo = prefs[chaveLista]
             if (salvo != null) {
-                decodificarLista(salvo) ?: emptyList()
+                decodificarLista(salvo) ?: throw DadosIlegiveisException()
             } else {
                 migrarLegadoSeExistir()
             }
-        }
-        .catch { e ->
-            Log.e(TAG, "Erro ao ler tarefas do DataStore", e)
-            emit(emptyList())
         }
 
     suspend fun adicionar(titulo: String, data: String?) {

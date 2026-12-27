@@ -13,7 +13,9 @@ import com.exemplo.listadetarefas.model.Tarefa
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,7 +36,13 @@ data class TarefaUiState(
     val exibirDialogoEdicao: Boolean = false,
     val tarefaEmEdicao: Tarefa? = null,
     val tarefaParaExcluir: Tarefa? = null,
-    @StringRes val mensagemErro: Int? = null
+    @StringRes val mensagemErro: Int? = null,
+    val falhaLeitura: Boolean = false
+)
+
+private data class Leitura(
+    val tarefas: List<Tarefa>,
+    val falhou: Boolean = false
 )
 
 private data class ControlesUi(
@@ -56,10 +64,17 @@ class TarefaViewModel internal constructor(
 
     private val controles = MutableStateFlow(ControlesUi())
 
+    private val leitura = repository.tarefasFlow
+        .map { Leitura(it) }
+        .catch { e ->
+            Log.e("TarefaViewModel", "Falha ao ler tarefas", e)
+            emit(Leitura(emptyList(), falhou = true))
+        }
+
     val uiState: StateFlow<TarefaUiState> = combine(
-        repository.tarefasFlow,
+        leitura,
         controles
-    ) { todasTarefas, estadoControles ->
+    ) { (todasTarefas, falhaLeitura), estadoControles ->
         val ordenadas = todasTarefas.sortedWith(
             compareBy<Tarefa> { it.data == null }
                 .thenBy { it.data }
@@ -85,7 +100,8 @@ class TarefaViewModel internal constructor(
             exibirDialogoEdicao = estadoControles.exibirDialogoEdicao,
             tarefaEmEdicao = estadoControles.tarefaEmEdicao,
             tarefaParaExcluir = estadoControles.tarefaParaExcluir,
-            mensagemErro = estadoControles.mensagemErro
+            mensagemErro = estadoControles.mensagemErro,
+            falhaLeitura = falhaLeitura
         )
     }.stateIn(
         scope = viewModelScope,

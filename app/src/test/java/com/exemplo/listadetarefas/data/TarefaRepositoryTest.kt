@@ -134,7 +134,8 @@ class TarefaRepositoryTest {
         val repository = TarefaRepository(mock(Context::class.java), dataStore)
 
         mockStatic(Log::class.java).use {
-            assertTrue(repository.tarefasFlow.first().isEmpty())
+            val falhaLeitura = runCatching { repository.tarefasFlow.first() }.exceptionOrNull()
+            assertTrue(falhaLeitura is DadosIlegiveisException)
 
             listOf<suspend () -> Unit>(
                 { repository.adicionar("Nova", null) },

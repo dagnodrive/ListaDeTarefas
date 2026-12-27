@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
@@ -49,6 +50,28 @@ class TarefaViewModelTest {
     @Test
     fun dadosIlegiveis_mostraErroProprio() {
         verificarErro(salvo = "{x", esperado = R.string.erro_dados_ilegiveis)
+    }
+
+    @Test
+    fun dadosIlegiveis_sinalizaFalhaDeLeituraAoAbrir() = runTest {
+        val preferencias = preferencesOf(stringPreferencesKey("lista_json") to "{x")
+        val dataStore = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flowOf(preferencias)
+
+            override suspend fun updateData(
+                transform: suspend (t: Preferences) -> Preferences
+            ): Preferences = transform(preferencias)
+        }
+
+        mockStatic(Log::class.java).use {
+            val repository = TarefaRepository(mock(Context::class.java), dataStore)
+            val viewModel = TarefaViewModel(mock(Application::class.java), repository)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.uiState.collect()
+            }
+
+            assertTrue(viewModel.uiState.value.falhaLeitura)
+        }
     }
 
     /** O DataStore falso lê [salvo] e falha com IOException se a gravação chegar ao disco. */

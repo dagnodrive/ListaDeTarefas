@@ -34,6 +34,8 @@
     <string name="mensagem_tarefa_excluida">Tarefa \"%s\" excluída</string>
     <string name="acao_desfazer">Desfazer</string>
     <string name="cd_limpar_busca">Limpar busca</string>
+    <string name="resumo_falha_leitura">Não foi possível carregar suas tarefas.</string>
+    <string name="lista_falha_leitura">Os dados salvos não puderam ser lidos.\n\nNada foi apagado.</string>
     <string name="erro_gravar">Não foi possível salvar a alteração. Tente novamente.</string>
     <string name="erro_dados_ilegiveis">Os dados salvos não puderam ser lidos. A alteração não foi gravada.</string>
 </resources>
