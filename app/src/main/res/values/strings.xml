@@ -51,6 +51,8 @@
     <string name="acao_ja_tenho_conta">Já tenho conta</string>
     <string name="acao_sair">Sair</string>
     <string name="cd_abrir_menu">Abrir menu</string>
+    <string name="cd_mostrar_senha">Mostrar senha</string>
+    <string name="cd_esconder_senha">Esconder senha</string>
     <string name="acao_configuracoes">Configurações</string>
     <string name="titulo_tema">Tema</string>
     <string name="tema_sistema">Igual ao do aparelho</string>
