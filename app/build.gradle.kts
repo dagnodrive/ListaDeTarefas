@@ -14,14 +14,14 @@ val chave = Properties().apply {
 }
 
 android {
-    namespace = "com.exemplo.listadetarefas"
+    namespace = "br.com.casadozeinfo.listadetarefas"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
         }
     }
     defaultConfig {
-        applicationId = "com.exemplo.listadetarefas"
+        applicationId = "br.com.casadozeinfo.minhasagendas"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
