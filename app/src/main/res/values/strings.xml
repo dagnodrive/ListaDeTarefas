@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Lista de tarefas</string>
+    <string name="app_name">Lista de Tarefas</string>
     <string name="subtitulo_topo">ORGANIZE SEU DIA</string>
     <string name="titulo_principal">Minhas agendas</string>
     <string name="acao_nova_tarefa">+  Nova tarefa</string>

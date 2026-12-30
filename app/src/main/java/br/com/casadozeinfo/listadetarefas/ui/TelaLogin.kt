@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.casadozeinfo.listadetarefas.BuildConfig
@@ -87,10 +88,17 @@ fun TelaLogin(
                     .clip(RoundedCornerShape(16.dp))
             )
             Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Text(
                 text = stringResource(
                     if (estado.criandoConta) R.string.titulo_criar_conta else R.string.titulo_entrar
                 ),
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             OutlinedTextField(
                 value = nome,
