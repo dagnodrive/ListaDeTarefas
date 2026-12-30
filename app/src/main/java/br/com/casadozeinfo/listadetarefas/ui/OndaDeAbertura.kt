@@ -24,8 +24,8 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 // As mesmas cores da tela de abertura, nos dois temas, para a passagem não "piscar".
-private val Verde = Color(0xFF32544C)
-private val VerdeClaro = Color(0xFF9ACBBF)
+private val Azul = Color(0xFF10428F)
+private val AzulClaro = Color(0xFF5AA2FF)
 
 private const val DURACAO_ONDA_MS = 1100
 
@@ -54,8 +54,8 @@ fun OndaDeAbertura(comecar: Boolean, onFim: () -> Unit) {
             val fase = progresso.value * 2 * PI.toFloat()
 
             // A clara vem um pouco atrás e fora de compasso.
-            onda(borda + atraso, amplitude, fase + PI.toFloat() / 2, VerdeClaro.copy(alpha = 0.6f))
-            onda(borda, amplitude, fase, Verde)
+            onda(borda + atraso, amplitude, fase + PI.toFloat() / 2, AzulClaro.copy(alpha = 0.6f))
+            onda(borda, amplitude, fase, Azul)
         }
         // Mesmo tamanho e posição do ícone na tela de abertura do sistema.
         Image(

@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
             }
             var ondaNaTela by remember { mutableStateOf(abrindo) }
             // Os ícones das barras do sistema acompanham o tema do app, não o do aparelho.
-            // Sobre o verde da abertura, eles ficam sempre claros.
+            // Sobre o azul da abertura, eles ficam sempre claros.
             val iconesClaros = escuro || ondaNaTela
             DisposableEffect(iconesClaros) {
                 val barras =

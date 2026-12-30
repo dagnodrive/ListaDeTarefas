@@ -74,4 +74,5 @@
     <string name="campo_senha_nova">Senha nova</string>
     <string name="titulo_senha_alterada">Senha alterada</string>
     <string name="mensagem_senha_alterada">Use a senha nova na próxima vez que entrar.</string>
+    <string name="cd_capa">Casa do Zé Info</string>
 </resources>
