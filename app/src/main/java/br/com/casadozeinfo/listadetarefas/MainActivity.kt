@@ -36,7 +36,7 @@ import br.com.casadozeinfo.listadetarefas.ui.TemaViewModel
 import br.com.casadozeinfo.listadetarefas.ui.theme.ListaDeTarefasTheme
 import java.util.Locale
 
-private const val DURACAO_ABERTURA_MS = 500L
+private const val DURACAO_ABERTURA_MS = 1200L
 
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {

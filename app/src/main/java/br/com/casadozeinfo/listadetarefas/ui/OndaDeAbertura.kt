@@ -28,58 +28,76 @@ private val Azul = Color(0xFF10428F)
 private val AzulClaro = Color(0xFF5AA2FF)
 
 private const val DURACAO_ONDA_MS = 1100
+private const val DURACAO_SUMICO_MS = 450
 
 /**
- * Cobre a tela como a abertura do sistema e, quando [comecar] vira verdadeiro,
- * sobe com a borda em onda, revelando o que está por baixo.
+ * Cobre a tela como a abertura do sistema. Quando [comecar] vira verdadeiro, uma onda
+ * atravessa o azul e só depois a cobertura some, mostrando o que está por baixo.
  */
 @Composable
 fun OndaDeAbertura(comecar: Boolean, onFim: () -> Unit) {
-    // Lido só na hora de desenhar, para a animação não recompor a tela.
+    // Lidos só na hora de desenhar, para as animações não recomporem a tela.
     val progresso = remember { Animatable(0f) }
+    val opacidade = remember { Animatable(1f) }
 
     LaunchedEffect(comecar) {
         if (comecar) {
             progresso.animateTo(1f, tween(DURACAO_ONDA_MS, easing = FastOutSlowInEasing))
+            opacidade.animateTo(0f, tween(DURACAO_SUMICO_MS))
             onFim()
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = opacidade.value },
+        contentAlignment = Alignment.Center
+    ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRect(Azul)
+
             val amplitude = 28.dp.toPx()
             val atraso = 48.dp.toPx()
-            val percurso = size.height + 2 * amplitude + atraso
-            val borda = size.height + amplitude - progresso.value * percurso
+            val espessura = size.height * 0.25f
+            // Começa toda abaixo da tela e termina toda acima dela.
+            val percurso = size.height + espessura + atraso + 2 * amplitude
+            val topo = size.height + amplitude - progresso.value * percurso
             val fase = progresso.value * 2 * PI.toFloat()
 
-            // A clara vem um pouco atrás e fora de compasso.
-            onda(borda + atraso, amplitude, fase + PI.toFloat() / 2, AzulClaro.copy(alpha = 0.6f))
-            onda(borda, amplitude, fase, Azul)
+            // A segunda faixa vem um pouco atrás e fora de compasso.
+            faixa(topo, espessura, amplitude, fase, AzulClaro.copy(alpha = 0.45f))
+            faixa(topo + atraso, espessura, amplitude, fase + PI.toFloat() / 2, AzulClaro.copy(alpha = 0.3f))
         }
         // Mesmo tamanho e posição do ícone na tela de abertura do sistema.
         Image(
             painter = painterResource(R.drawable.ic_launcher_foreground),
             contentDescription = null,
-            modifier = Modifier
-                .requiredSize(288.dp)
-                .graphicsLayer {
-                    alpha = (1f - progresso.value * 2.5f).coerceAtLeast(0f)
-                    translationY = -progresso.value * size.height
-                }
+            modifier = Modifier.requiredSize(288.dp)
         )
     }
 }
 
-/** Pinta do topo da tela até uma borda ondulada na altura [altura]. */
-private fun DrawScope.onda(altura: Float, amplitude: Float, fase: Float, cor: Color) {
+/** Pinta uma faixa com as duas bordas onduladas, a de cima na altura [topo]. */
+private fun DrawScope.faixa(
+    topo: Float,
+    espessura: Float,
+    amplitude: Float,
+    fase: Float,
+    cor: Color
+) {
     val passos = 48
+    fun altura(fracao: Float) = topo + amplitude * sin(fracao * 2.4f * PI.toFloat() + fase)
+
     val caminho = Path().apply {
-        moveTo(0f, -amplitude)
-        lineTo(size.width, -amplitude)
+        moveTo(0f, altura(0f))
+        for (i in 1..passos) {
+            val fracao = i / passos.toFloat()
+            lineTo(size.width * fracao, altura(fracao))
+        }
         for (i in passos downTo 0) {
             val fracao = i / passos.toFloat()
-            lineTo(size.width * fracao, altura + amplitude * sin(fracao * 2.4f * PI.toFloat() + fase))
+            lineTo(size.width * fracao, altura(fracao) + espessura)
         }
         close()
     }
