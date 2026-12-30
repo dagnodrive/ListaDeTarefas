@@ -4,10 +4,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import br.com.casadozeinfo.listadetarefas.BuildConfig
 import br.com.casadozeinfo.listadetarefas.R
 
 @Composable
@@ -43,11 +47,30 @@ fun TelaLogin(
     var senha by remember(estado.criandoConta) { mutableStateOf("") }
     var confirmacao by remember(estado.criandoConta) { mutableStateOf("") }
 
-    Scaffold { margens ->
+    Scaffold(
+        bottomBar = {
+            Text(
+                text = stringResource(
+                    R.string.rodape_versao,
+                    BuildConfig.VERSION_NAME,
+                    BuildConfig.VERSION_CODE,
+                    BuildConfig.DATA_BUILD
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(12.dp)
+            )
+        }
+    ) { margens ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(margens)
+                .consumeWindowInsets(margens)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),

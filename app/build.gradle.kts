@@ -1,4 +1,8 @@
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Properties
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
 
 plugins {
     id("com.android.application")
@@ -13,6 +17,19 @@ val chave = Properties().apply {
     if (arquivo.exists()) arquivo.reader().use(::load)
 }
 
+// Número do build: a quantidade de commits, que só aumenta. Sem o Git, fica 1.
+val numeroDoBuild = providers.exec {
+    commandLine("git", "rev-list", "--count", "HEAD")
+    isIgnoreExitValue = true
+}.standardOutput.asText.get().trim().toIntOrNull() ?: 1
+
+// Lida a cada build, mesmo com o cache de configuração ligado.
+abstract class DataDeHoje : ValueSource<String, ValueSourceParameters.None> {
+    override fun obtain(): String = SimpleDateFormat("dd/MM/yyyy").format(Date())
+}
+
+val dataDoBuild = providers.of(DataDeHoje::class) {}.get()
+
 android {
     namespace = "br.com.casadozeinfo.listadetarefas"
     compileSdk {
@@ -24,8 +41,9 @@ android {
         applicationId = "br.com.casadozeinfo.minhasagendas"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = numeroDoBuild
         versionName = "1.0"
+        buildConfigField("String", "DATA_BUILD", "\"$dataDoBuild\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Sem o keystore.properties, o release continua sendo gerado sem assinatura.
@@ -52,6 +70,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
