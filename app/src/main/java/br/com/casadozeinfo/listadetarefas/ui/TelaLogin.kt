@@ -3,12 +3,15 @@ package br.com.casadozeinfo.listadetarefas.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import br.com.casadozeinfo.listadetarefas.BuildConfig
 import br.com.casadozeinfo.listadetarefas.R
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TelaLogin(
     estado: ContaUiState,
@@ -79,14 +83,17 @@ fun TelaLogin(
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(R.drawable.capa_casadoze),
-                contentDescription = stringResource(R.string.cd_capa),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(16.dp))
-            )
+            // Com o teclado aberto, a capa sai para os campos e o botão aparecerem.
+            if (!WindowInsets.isImeVisible) {
+                Image(
+                    painter = painterResource(R.drawable.capa_casadoze),
+                    contentDescription = stringResource(R.string.cd_capa),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(16.dp))
+                )
+            }
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineLarge,
